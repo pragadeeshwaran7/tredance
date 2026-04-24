@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-Pruning Neural Network — Dashboard</title>
+    <meta name="description" content="Interactive dashboard for visualizing self-pruning neural network results on CIFAR-10. Explore accuracy vs sparsity trade-offs across different lambda values.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <path d="M14 2L26 8V20L14 26L2 20V8L14 2Z" stroke="url(#logoGrad)" stroke-width="2" fill="none"/>
+                        <circle cx="14" cy="14" r="4" fill="url(#logoGrad)"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="2" y1="2" x2="26" y2="26">
+                                <stop stop-color="#6366f1"/>
+                                <stop offset="1" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="logo-title">Self-Pruning Network</h1>
+                    <p class="logo-sub">CIFAR-10 Case Study Dashboard</p>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge badge-purple" id="deviceBadge">CPU</span>
+                <span class="badge badge-blue">PyTorch</span>
+                <span class="badge badge-green" id="statusBadge">Results Loaded</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- KPI Cards -->
+        <section class="kpi-section" id="kpiSection">
+            <div class="kpi-card kpi-accuracy">
+                <div class="kpi-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="bestAccuracy">—</span>
+                    <span class="kpi-label">Best Accuracy</span>
+                </div>
+                <div class="kpi-detail" id="bestAccLambda"></div>
+            </div>
+            <div class="kpi-card kpi-sparsity">
+                <div class="kpi-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="maxSparsity">—</span>
+                    <span class="kpi-label">Max Sparsity</span>
+                </div>
+                <div class="kpi-detail" id="maxSparseLambda"></div>
+            </div>
+            <div class="kpi-card kpi-sweet">
+                <div class="kpi-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="sweetSpot">—</span>
+                    <span class="kpi-label">Sweet Spot λ</span>
+                </div>
+                <div class="kpi-detail" id="sweetDetail"></div>
+            </div>
+            <div class="kpi-card kpi-params">
+                <div class="kpi-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-value" id="totalParams">—</span>
+                    <span class="kpi-label">Network Parameters</span>
+                </div>
+                <div class="kpi-detail">4-layer MLP</div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <!-- Trade-off Chart -->
+            <div class="chart-card chart-wide">
+                <div class="chart-header">
+                    <h2 class="chart-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        Accuracy vs Sparsity Trade-off
+                    </h2>
+                    <p class="chart-desc">How increasing λ trades accuracy for model compression</p>
+                </div>
+                <div class="chart-body">
+                    <canvas id="tradeoffChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="chart-card chart-table">
+                <div class="chart-header">
+                    <h2 class="chart-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                        Experiment Results
+                    </h2>
+                    <p class="chart-desc">Detailed metrics for each lambda value</p>
+                </div>
+                <div class="chart-body">
+                    <table class="results-table" id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>Lambda (λ)</th>
+                                <th>Test Accuracy</th>
+                                <th>Sparsity</th>
+                                <th>Pruned Weights</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gate Distribution Section -->
+        <section class="gates-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="5" width="4" height="16"/><rect x="17" y="8" width="4" height="13"/></svg>
+                    Gate Value Distributions
+                </h2>
+                <p class="section-desc">Histogram of learned gate values — bimodal distribution indicates effective pruning</p>
+            </div>
+            <div class="gates-grid" id="gatesGrid">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Trade-off Plot Image -->
+        <section class="plot-section">
+            <div class="chart-card chart-wide">
+                <div class="chart-header">
+                    <h2 class="chart-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        Generated Trade-off Plot
+                    </h2>
+                    <p class="chart-desc">Matplotlib-generated dual-axis plot from training run</p>
+                </div>
+                <div class="chart-body plot-image-container">
+                    <img id="tradeoffImage" src="../outputs/tradeoff.png" alt="Accuracy vs Sparsity Trade-off Plot" class="plot-image" onerror="this.parentElement.innerHTML='<div class=\'plot-placeholder\'>Plot will appear after running train.py</div>'">
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture Section -->
+        <section class="arch-section">
+            <div class="chart-card chart-wide">
+                <div class="chart-header">
+                    <h2 class="chart-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        Network Architecture
+                    </h2>
+                    <p class="chart-desc">Self-pruning MLP with learnable sigmoid gates on each linear layer</p>
+                </div>
+                <div class="chart-body arch-diagram">
+                    <div class="arch-flow">
+                        <div class="arch-layer arch-input">
+                            <div class="arch-layer-name">Input</div>
+                            <div class="arch-layer-dim">3072</div>
+                            <div class="arch-layer-info">32×32×3 flattened</div>
+                        </div>
+                        <div class="arch-arrow">
+                            <svg width="40" height="24"><path d="M0 12 L30 12 M24 6 L30 12 L24 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="arch-layer arch-hidden">
+                            <div class="arch-layer-name">PrunableLinear + BN</div>
+                            <div class="arch-layer-dim">512</div>
+                            <div class="arch-layer-info">ReLU → Dropout(0.3)</div>
+                            <div class="arch-gate-tag">🔒 Gates</div>
+                        </div>
+                        <div class="arch-arrow">
+                            <svg width="40" height="24"><path d="M0 12 L30 12 M24 6 L30 12 L24 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="arch-layer arch-hidden">
+                            <div class="arch-layer-name">PrunableLinear + BN</div>
+                            <div class="arch-layer-dim">256</div>
+                            <div class="arch-layer-info">ReLU → Dropout(0.3)</div>
+                            <div class="arch-gate-tag">🔒 Gates</div>
+                        </div>
+                        <div class="arch-arrow">
+                            <svg width="40" height="24"><path d="M0 12 L30 12 M24 6 L30 12 L24 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="arch-layer arch-hidden">
+                            <div class="arch-layer-name">PrunableLinear + BN</div>
+                            <div class="arch-layer-dim">128</div>
+                            <div class="arch-layer-info">ReLU</div>
+                            <div class="arch-gate-tag">🔒 Gates</div>
+                        </div>
+                        <div class="arch-arrow">
+                            <svg width="40" height="24"><path d="M0 12 L30 12 M24 6 L30 12 L24 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                        </div>
+                        <div class="arch-layer arch-output">
+                            <div class="arch-layer-name">PrunableLinear</div>
+                            <div class="arch-layer-dim">10</div>
+                            <div class="arch-layer-info">CIFAR-10 classes</div>
+                            <div class="arch-gate-tag">🔒 Gates</div>
+                        </div>
+                    </div>
+                    <div class="arch-loss-box">
+                        <div class="arch-loss-title">Loss Function</div>
+                        <code class="arch-loss-formula">Total Loss = CrossEntropy + λ × Σ sigmoid(gate_scores)</code>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="info-section">
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-icon info-icon-1">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </div>
+                    <h3>Learnable Gates</h3>
+                    <p>Each weight has a sigmoid gate parameter. The network learns which connections matter during training.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon info-icon-2">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    </div>
+                    <h3>L1 Sparsity Penalty</h3>
+                    <p>Constant gradient pressure pushes unneeded gates to zero. The λ parameter controls pruning aggressiveness.</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon info-icon-3">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </div>
+                    <h3>Joint Optimization</h3>
+                    <p>Unlike post-training pruning, surviving weights co-adapt with pruning decisions for better retention.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Self-Pruning Neural Network — Tredence Case Study &bull; Built with PyTorch &bull; <a href="https://github.com/pragadeeshwaran7/tredance" target="_blank">View on GitHub</a></p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

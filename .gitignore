@@ -19,9 +19,8 @@ env/
 *.swp
 *.swo
 
-# Data and outputs (generated at runtime)
+# Data (downloaded at runtime)
 data/
-outputs/
 
 # OS
 .DS_Store

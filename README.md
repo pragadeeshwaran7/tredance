@@ -40,7 +40,23 @@ This will:
 - Print per-epoch accuracy and sparsity to the console
 - Save all outputs (plots, results JSON) to `./outputs/`
 
-Training takes roughly **10–15 minutes** on a GPU and **45–60 minutes** on CPU.
+Training takes roughly **10–15 minutes** on a GPU and **30–45 minutes** on CPU.
+
+---
+
+## Dashboard
+
+An interactive visualization dashboard is included in the `dashboard/` folder.
+
+**To view:** Open `dashboard/index.html` in a web browser after running `train.py`.
+
+Features:
+- 📊 KPI cards — Best accuracy, max sparsity, sweet-spot lambda
+- 📈 Trade-off chart — Interactive accuracy vs sparsity visualization
+- 📋 Results table — Detailed metrics with pruned weight counts
+- 🔬 Gate distribution gallery — Histogram plots for each lambda
+- 🏗️ Architecture diagram — Visual flow of the self-pruning MLP
+- 💡 How-it-works cards — Explanation of the pruning mechanism
 
 ---
 
@@ -64,7 +80,15 @@ outputs/
 ├── train.py          # PrunableLinear, model, training loop, evaluation
 ├── report.md         # written analysis of results
 ├── requirements.txt
-└── README.md
+├── README.md
+├── dashboard/
+│   ├── index.html    # interactive results dashboard
+│   ├── style.css     # dashboard styles
+│   └── app.js        # dashboard logic & charts
+└── outputs/          # generated after running train.py
+    ├── gate_dist_lambda_*.png
+    ├── tradeoff.png
+    └── results.json
 ```
 
 ---

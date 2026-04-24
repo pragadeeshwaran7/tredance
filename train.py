@@ -89,8 +89,12 @@ def get_loaders(batch_size=128):
     train_set = datasets.CIFAR10(root="./data", train=True, download=True, transform=train_transform)
     test_set = datasets.CIFAR10(root="./data", train=False, download=True, transform=test_transform)
 
-    train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True, num_workers=2, pin_memory=True)
-    test_loader = DataLoader(test_set, batch_size=256, shuffle=False, num_workers=2, pin_memory=True)
+    use_cuda = torch.cuda.is_available()
+    nw = 2 if use_cuda else 0
+    pm = use_cuda
+
+    train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True, num_workers=nw, pin_memory=pm)
+    test_loader = DataLoader(test_set, batch_size=256, shuffle=False, num_workers=nw, pin_memory=pm)
 
     return train_loader, test_loader
 
@@ -187,7 +191,7 @@ def plot_gate_distribution(model, lam, save_path):
     plt.tight_layout()
     plt.savefig(save_path, dpi=150)
     plt.close()
-    print(f"  Plot saved → {save_path}")
+    print(f"  Plot saved -> {save_path}")
 
 
 def plot_tradeoff(results, save_path):
@@ -217,7 +221,7 @@ def plot_tradeoff(results, save_path):
     plt.tight_layout()
     plt.savefig(save_path, dpi=150)
     plt.close()
-    print(f"  Trade-off plot saved → {save_path}")
+    print(f"  Trade-off plot saved -> {save_path}")
 
 
 def main():
